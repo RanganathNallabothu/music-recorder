@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: vocalist-music-recorder
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false   # set this in the Render dashboard; never commit it
+      - key: NODE_VERSION
+        value: 20
