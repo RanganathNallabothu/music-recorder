@@ -86,10 +86,15 @@ function audioCtx() { if (!R.ctx || R.ctx.state === 'closed') R.ctx = new (windo
 
 /* ---------- visualizer ---------- */
 const canvas = $('viz'), g = canvas.getContext('2d');
+function idle(W, H) {
+  const t = performance.now() / 1000; g.lineWidth = 2; g.strokeStyle = '#5ee6a855'; g.beginPath();
+  for (let x = 0; x <= W; x += 6) { const y = H / 2 + Math.sin(x / 70 + t * 1.6) * 10 * Math.sin(t * 0.7) + Math.sin(x / 23 - t * 2.4) * 5; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.stroke();
+}
 function draw() {
   R.raf = requestAnimationFrame(draw);
   const W = canvas.width, H = canvas.height; g.clearRect(0, 0, W, H);
-  const an = R.analyser; if (!an) return;
+  const an = R.analyser; if (!an) { idle(W, H); return; }
   const bins = new Uint8Array(an.frequencyBinCount), wave = new Uint8Array(an.fftSize);
   an.getByteFrequencyData(bins); an.getByteTimeDomainData(wave);
   const bars = 64, bw = W / bars;
@@ -266,6 +271,7 @@ function enterRoom(name, room) {
   S.name = name; S.room = room; S.closing = false; localStorage.setItem('pulse-name', name);
   history.replaceState(null, '', '?room=' + room);
   $('join').classList.add('hidden'); $('studio').classList.remove('hidden'); $('roomCode').textContent = room;
+  $('tip').classList.toggle('hidden', !!localStorage.getItem('pulse-tip'));
   capLines.clear(); $('captions').replaceChildren(el('div', { class: 'cap-empty', id: 'capEmpty', text: 'Live captions from you and everyone in the room appear here.' }));
   connect(); renderTakes(); if (!R.raf) draw();
 }
@@ -279,6 +285,13 @@ $('chatForm').addEventListener('submit', (e) => { e.preventDefault(); const text
 $('copyLink').onclick = async () => { const url = location.origin + '/?room=' + S.room; try { await navigator.clipboard.writeText(url); toast('Invite link copied.'); } catch { toast(url, 5000); } };
 $('leave').onclick = () => { S.closing = true; if (R.mode === 'rec') stopRecording(); stopPlayback(); S.ws?.close(); history.replaceState(null, '', '/'); $('studio').classList.add('hidden'); $('join').classList.remove('hidden'); };
 $('capToggle').addEventListener('change', (e) => { if (R.mode === 'rec') (e.target.checked ? startCaptions() : stopCaptions()); });
+
+$('tipClose').onclick = () => { localStorage.setItem('pulse-tip', '1'); $('tip').classList.add('hidden'); };
+document.addEventListener('keydown', (e) => { if (e.code === 'Space' && !$('studio').classList.contains('hidden') && !/INPUT|TEXTAREA|BUTTON|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('recBtn').click(); } });
+async function pulseStats() {
+  try { const h = await (await fetch('/api/health')).json(); $('stats').textContent = h.users ? h.users + (h.users === 1 ? ' person' : ' people') + ' in ' + h.rooms + (h.rooms === 1 ? ' live room' : ' live rooms') + ' right now' : 'Server online · be the first one in a room'; } catch { $('stats').textContent = 'Server is waking up…'; }
+}
+pulseStats(); setInterval(() => { if (!$('join').classList.contains('hidden')) pulseStats(); }, 8000);
 
 $('nameInput').value = localStorage.getItem('pulse-name') || '';
 $('roomInput').value = cleanRoom(new URLSearchParams(location.search).get('room')) || randomRoom();
