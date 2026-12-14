@@ -31,10 +31,22 @@ Microphone access needs `localhost` or HTTPS.
 
 | Piece | Where |
 | --- | --- |
-| WebSocket rooms, chat, presence, captions, levels | `server.js` (`/ws`) |
-| Take upload / download | `server.js` (`/api/takes/...`) |
+| WebSocket rooms, chat, presence, captions, levels | `server/index.js` (`/ws`) |
+| Take upload / download | `server/index.js` (`/api/takes/...`) |
 | Studio UI, audio graph, recording, effects, WAV encoder | `public/app.js` |
 | Health check for the host | `GET /api/health` |
+
+## Project structure
+
+```
+server/index.js     Express + WebSocket server (rooms, chat, takes, health)
+public/             Static front end (index.html, style.css, app.js)
+docs/ARCHITECTURE.md  Design decisions and limits
+render.yaml         Render deployment blueprint
+.github/workflows/  CI: syntax checks on every push
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design decisions.
 
 ## Deploy
 
@@ -43,3 +55,8 @@ Microphone access needs `localhost` or HTTPS.
 ## Limits
 
 Rooms and shared takes are in memory (up to 12 takes per room, 8 MB each) and are cleared when the server restarts. Live captions depend on the browser's speech recognition support.
+
+
+## License
+
+MIT. See [LICENSE](LICENSE).
