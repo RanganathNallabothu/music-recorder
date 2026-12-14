@@ -1,100 +1,53 @@
-import { GoogleGenAI, Modality } from "@google/genai";
+// All Gemini calls go through the server (/api/*) so the API key never reaches the browser.
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-
-export async function transcribeAudio(base64Audio: string, mimeType: string = "audio/wav") {
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
-      contents: [
-        {
-          inlineData: {
-            data: base64Audio,
-            mimeType: mimeType,
-          },
-        },
-        {
-          text: "Transcribe this audio. If it's a song, provide the lyrics. Provide line-level timestamps (start and end time in seconds) for each line. Format the output as JSON: { \"lines\": [ { \"text\": \"...\", \"startTime\": 0.5, \"endTime\": 2.3 }, ... ] }. Just return the JSON.",
-        },
-      ],
-    });
-    
-    const text = response.text;
-    // Try to extract JSON if Gemini wraps it in markdown blocks
-    const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-      try {
-        const data = JSON.parse(jsonMatch[0]);
-        if (data.lines) {
-          return {
-            lyrics: data.lines.map((l: any) => l.text).join('\n'),
-            timestamps: data.lines.map((l: any) => ({
-              startTime: l.startTime,
-              endTime: l.endTime
-            }))
-          };
-        }
-      } catch (e) {
-        console.error("Failed to parse transcription JSON", e);
-      }
-    }
-    
-    // Fallback to plain text
-    return { lyrics: text, timestamps: [] };
-  } catch (error) {
-    console.error("Transcription error:", error);
-    throw error;
+async function post<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error((data as { error?: string }).error || `Request failed (${res.status})`);
   }
+  return data as T;
+}
+
+export async function transcribeAudio(base64Audio: string, mimeType: string = 'audio/wav') {
+  const { text } = await post<{ text: string }>('/api/transcribe', { audio: base64Audio, mimeType });
+
+  // Gemini sometimes wraps JSON in markdown fences; extract the object.
+  const jsonMatch = text.match(/\{[\s\S]*\}/);
+  if (jsonMatch) {
+    try {
+      const data = JSON.parse(jsonMatch[0]);
+      if (data.lines) {
+        return {
+          lyrics: data.lines.map((l: any) => l.text).join('\n'),
+          timestamps: data.lines.map((l: any) => ({
+            startTime: l.startTime,
+            endTime: l.endTime,
+          })),
+        };
+      }
+    } catch (e) {
+      console.error('Failed to parse transcription JSON', e);
+    }
+  }
+  return { lyrics: text, timestamps: [] };
 }
 
 export async function translateText(text: string, targetLanguage: string) {
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
-      contents: `Translate the following lyrics to ${targetLanguage}:\n\n${text}`,
-    });
-    return response.text;
-  } catch (error) {
-    console.error("Translation error:", error);
-    throw error;
-  }
+  const res = await post<{ text: string }>('/api/translate', { text, targetLanguage });
+  return res.text;
 }
 
-export async function generateSpeech(text: string, voiceName: string = "Kore") {
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3.1-flash-tts-preview",
-      contents: [{ parts: [{ text: text }] }],
-      config: {
-        responseModalities: [Modality.AUDIO],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName: voiceName },
-          },
-        },
-      },
-    });
-
-    const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    if (base64Audio) {
-      return base64Audio;
-    }
-    throw new Error("No audio generated");
-  } catch (error) {
-    console.error("TTS error:", error);
-    throw error;
-  }
+export async function generateSpeech(text: string, voiceName: string = 'Kore') {
+  const res = await post<{ audio: string }>('/api/speech', { text, voiceName });
+  return res.audio;
 }
 
 export async function suggestMusicStyle(mood: string) {
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-3-flash-preview",
-      contents: `Based on the mood or genre "${mood}", which of these background track types fits best: "Lofi Chill", "Subway Techno", "Deep Space", or "Midnight Jazz"? Just return the name of the track type.`,
-    });
-    return response.text.trim();
-  } catch (error) {
-    console.error("AI Music suggestion error:", error);
-    throw error;
-  }
+  const res = await post<{ text: string }>('/api/suggest-style', { mood });
+  return res.text;
 }
