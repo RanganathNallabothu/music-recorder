@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pulse Studio – real-time audio rooms</title>
   <meta name="description" content="Record, add effects and share audio takes live with everyone in your room. Live waveform, live captions and chat." />
+  <meta property="og:title" content="Pulse Studio – real-time audio rooms" />
+  <meta property="og:description" content="Record together in real time: live waveform, live captions, effects and shared takes." />
+  <meta name="theme-color" content="#07080d" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b0d14'/><path d='M5 16h4l3-9 5 18 3-9h7' stroke='%235ee6a8' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -24,6 +27,7 @@
       <ul class="features">
         <li>Live waveform and spectrum</li><li>Live captions (speech to text)</li><li>Reverb, drive, tone and speed</li><li>Export WAV, share takes to the room</li>
       </ul>
+      <p class="stats"><i class="pulse-dot"></i><span id="stats">Connecting to the server…</span></p>
     </div>
   </section>
 
@@ -38,6 +42,8 @@
       </div>
     </header>
 
+    <div class="tip" id="tip"><span><b>Demo tip:</b> open the invite link in a second window (or send it to a friend). The roster, mic levels, live captions, chat and shared takes sync instantly.</span><button id="tipClose" class="ghost small">Got it</button></div>
+
     <div class="grid">
       <section class="panel stage">
         <div class="viz-wrap">
@@ -49,6 +55,7 @@
           <div class="timer" id="timer">00:00.0</div>
           <label class="toggle"><input type="checkbox" id="capToggle" checked /> Live captions</label>
           <div class="meter"><div id="meterFill"></div></div>
+          <span class="keyhint">Press <kbd>Space</kbd> to record</span>
         </div>
         <div class="captions" id="captions" aria-live="polite">
           <div class="cap-empty" id="capEmpty">Live captions from you and everyone in the room appear here.</div>
@@ -80,6 +87,8 @@
       </aside>
     </div>
   </main>
+
+  <footer class="foot">Built by Ranganath Nallabothu · Node, WebSockets and the Web Audio API · <a href="https://github.com/RanganathNallabothu/music-recorder/tree/deploy-render" target="_blank" rel="noopener">Source on GitHub</a></footer>
 
   <div id="toast" class="toast hidden"></div>
   <script src="app.js"></script>
