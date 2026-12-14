@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pulse Studio – real-time audio rooms</title>
+  <meta name="description" content="Record, add effects and share audio takes live with everyone in your room. Live waveform, live captions and chat." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230b0d14'/><path d='M5 16h4l3-9 5 18 3-9h7' stroke='%235ee6a8' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <section id="join" class="join">
+    <div class="join-card">
+      <div class="logo"><svg viewBox="0 0 32 32" width="34" height="34"><path d="M3 16h5l4-11 6 22 4-11h7" stroke="#5ee6a8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pulse Studio</span></div>
+      <h1>Record together, in real time.</h1>
+      <p class="sub">Open a room, share the code, and watch everyone's mic levels, live captions and takes appear instantly.</p>
+      <form id="joinForm" autocomplete="off">
+        <label>Your name<input id="nameInput" maxlength="24" placeholder="e.g. Ranga" required /></label>
+        <label>Room code
+          <span class="row"><input id="roomInput" maxlength="8" placeholder="e.g. JAM42" required /><button type="button" id="genRoom" class="ghost">New</button></span>
+        </label>
+        <button type="submit" class="primary">Enter studio</button>
+      </form>
+      <ul class="features">
+        <li>Live waveform and spectrum</li><li>Live captions (speech to text)</li><li>Reverb, drive, tone and speed</li><li>Export WAV, share takes to the room</li>
+      </ul>
+    </div>
+  </section>
+
+  <main id="studio" class="studio hidden">
+    <header class="top">
+      <div class="logo small"><svg viewBox="0 0 32 32" width="26" height="26"><path d="M3 16h5l4-11 6 22 4-11h7" stroke="#5ee6a8" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pulse Studio</span></div>
+      <div class="room-info">
+        <span class="conn" id="conn" title="Connection"></span>
+        <span>Room <b id="roomCode"></b></span>
+        <button id="copyLink" class="ghost small">Copy invite link</button>
+        <button id="leave" class="ghost small">Leave</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="panel stage">
+        <div class="viz-wrap">
+          <canvas id="viz" width="1000" height="260"></canvas>
+          <div class="viz-hint" id="vizHint">Press record and speak – the visualizer reacts live.</div>
+        </div>
+        <div class="controls">
+          <button id="recBtn" class="rec" aria-label="Record"><span class="dot"></span><span id="recLabel">Record</span></button>
+          <div class="timer" id="timer">00:00.0</div>
+          <label class="toggle"><input type="checkbox" id="capToggle" checked /> Live captions</label>
+          <div class="meter"><div id="meterFill"></div></div>
+        </div>
+        <div class="captions" id="captions" aria-live="polite">
+          <div class="cap-empty" id="capEmpty">Live captions from you and everyone in the room appear here.</div>
+        </div>
+
+        <h2>Your takes <small id="takeCount"></small></h2>
+        <div id="takes" class="takes"></div>
+      </section>
+
+      <aside class="side">
+        <section class="panel">
+          <h2>In the room <small id="peerCount"></small></h2>
+          <ul id="roster" class="roster"></ul>
+        </section>
+
+        <section class="panel">
+          <h2>Shared takes</h2>
+          <div id="shared" class="shared"><div class="empty">Nothing shared yet. Use “Share” on one of your takes.</div></div>
+        </section>
+
+        <section class="panel chat">
+          <h2>Chat</h2>
+          <div id="chatLog" class="chat-log"></div>
+          <form id="chatForm" class="chat-form" autocomplete="off">
+            <input id="chatInput" maxlength="400" placeholder="Say something…" />
+            <button class="primary" type="submit">Send</button>
+          </form>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
