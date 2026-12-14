@@ -6,10 +6,13 @@
   "type": "module",
   "main": "server.js",
   "scripts": {
+    "build": "echo \"No build step: static files are served from /public\"",
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "express": "^4.21.2",
     "ws": "^8.18.0"
