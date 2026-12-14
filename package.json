@@ -4,11 +4,12 @@
   "description": "Real-time collaborative audio studio: live waveform, live captions, effects and shared rooms.",
   "private": true,
   "type": "module",
-  "main": "server.js",
+  "main": "server/index.js",
   "scripts": {
     "build": "echo \"No build step: static files are served from /public\"",
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "check": "node --check server/index.js && node --check public/app.js"
   },
   "engines": {
     "node": ">=20"
