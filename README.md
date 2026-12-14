@@ -1,26 +1,45 @@
-# Vocalist - AI Audio Studio
+# Pulse Studio
 
-Record audio with effects and background tracks, transcribe songs into timestamped lyrics, translate them and generate speech with Gemini. Recordings are saved to a personal library with Google sign-in (Firebase).
+A real-time collaborative audio studio that runs in the browser. Join a room, record with a live waveform and spectrum, get live captions, shape the sound with effects, and share takes with everyone in the room instantly.
 
-Built with React, TypeScript, Vite, Tailwind, Express, Firebase and the Gemini API. The first version was generated in Google AI Studio and then reworked for deployment.
+**Live demo:** https://vocalist-music-recorder.onrender.com (free hosting: the first load may take about a minute to wake up)
 
-## How it works
+## Features
 
-- **Frontend:** React app in `src/` (recorder, lyrics editor, library).
-- **Backend:** `server.ts` is an Express server that serves the built app and exposes `/api/*` routes for Gemini. The API key stays on the server and is never shipped to the browser.
-- **Data:** Firebase Auth (Google sign-in) and Firestore, with rules in `firestore.rules`.
+- **Live visualizer**: waveform and frequency spectrum drawn from the microphone with the Web Audio `AnalyserNode`.
+- **Live captions**: in-browser speech recognition, streamed to everyone in the room as you talk (Chrome / Edge).
+- **Rooms**: share a short code or invite link. A WebSocket layer gives presence, "recording" indicators, live mic level meters and chat.
+- **Effects**: speed/pitch, reverb (generated impulse response), drive (waveshaper), tone (low-pass) and volume, applied to playback in real time.
+- **Export**: effects are rendered offline with `OfflineAudioContext` and encoded to a 16-bit WAV file.
+- **Share takes**: upload a take to the room; everyone can play or download it.
+- **Private by default**: takes are stored locally in IndexedDB. Only takes you choose to share leave your device, and shared takes live in server memory for the session.
+
+## Stack
+
+Node.js, Express, `ws` (WebSockets), vanilla JavaScript, Web Audio API, MediaRecorder, IndexedDB. No build step, no API keys.
 
 ## Run locally
 
-1. `npm install`
-2. Copy `.env.example` to `.env` and set `GEMINI_API_KEY`.
-3. `npm run dev` and open http://localhost:3000
+```bash
+npm install
+npm start        # http://localhost:3000
+```
 
-## Deploy to Render
+Microphone access needs `localhost` or HTTPS.
 
-1. Push this repo to GitHub.
-2. In Render, create a **Blueprint** (or a Web Service) from the repo. `render.yaml` sets the build and start commands.
-3. Add the environment variable `GEMINI_API_KEY` in the Render dashboard.
-4. In the Firebase console, add the Render domain (for example `your-app.onrender.com`) under Authentication, Settings, Authorized domains so Google sign-in works.
+## How it works
 
-Health check: `GET /api/health`.
+| Piece | Where |
+| --- | --- |
+| WebSocket rooms, chat, presence, captions, levels | `server.js` (`/ws`) |
+| Take upload / download | `server.js` (`/api/takes/...`) |
+| Studio UI, audio graph, recording, effects, WAV encoder | `public/app.js` |
+| Health check for the host | `GET /api/health` |
+
+## Deploy
+
+`render.yaml` describes a free Render web service (build `npm install`, start `npm start`, health check `/api/health`). Create a Blueprint from this repository and deploy.
+
+## Limits
+
+Rooms and shared takes are in memory (up to 12 takes per room, 8 MB each) and are cleared when the server restarts. Live captions depend on the browser's speech recognition support.
